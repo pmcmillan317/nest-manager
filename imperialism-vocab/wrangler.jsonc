@@ -1,0 +1,8 @@
+{
+  // Static site: Cloudflare serves everything in ./public. No Worker code needed.
+  "name": "imperialism-vocab",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public"
+  }
+}

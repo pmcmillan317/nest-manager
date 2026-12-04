@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Imperialism Vocabulary</title>
+  <meta name="description" content="Study the Imperialism vocabulary with flashcards, a match game, quizzes, scenario practice, and a practice test.">
+  <meta name="theme-color" content="#1f3a68">
+  <meta property="og:title" content="Imperialism Vocabulary">
+  <meta property="og:description" content="Flashcards, games, and a practice test for the key Imperialism terms.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    /* Apply the saved theme before first paint to avoid a flash. */
+    try {
+      var s = JSON.parse(localStorage.getItem('imperialism-vocab:v1') || '{}');
+      if (s.prefs && s.prefs.theme) document.documentElement.setAttribute('data-theme', s.prefs.theme);
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#/" aria-label="Imperialism Vocabulary home">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="#1f3a68"/>
+          <circle cx="32" cy="32" r="20" fill="none" stroke="#e3b45c" stroke-width="2.5"/>
+          <path d="M32 9l5.5 18.5L56 32l-18.5 4.5L32 55l-5.5-18.5L8 32l18.5-4.5z" fill="#e3b45c"/>
+          <circle cx="32" cy="32" r="3.6" fill="#1f3a68"/>
+        </svg>
+        <span>Imperialism Vocab</span>
+      </a>
+      <span class="chip" id="streak-chip" title="Days in a row you've studied"></span>
+      <span class="chip" id="xp-chip" title="Points earned"></span>
+      <button class="icon-btn" id="theme-btn" type="button"></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"><div class="wrap" id="view"></div></main>
+  <div id="live" class="sr-only" aria-live="polite" role="status"></div>
+  <noscript><div class="wrap"><p class="card">This study app needs JavaScript. Please enable it and reload.</p></div></noscript>
+  <script src="data.js"></script>
+  <script src="core.js"></script>
+  <script src="engine.js"></script>
+  <script src="views.js"></script>
+</body>
+</html>
