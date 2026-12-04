@@ -18,6 +18,15 @@ cd public && python3 -m http.server 8123   # then open http://localhost:8123
 npx wrangler deploy     # publishes ./public as the "imperialism-vocab" Worker with static assets
 ```
 
+## Printable worksheet
+
+`public/printables/` holds a four-page student worksheet and a two-page answer key (both linked from the app).
+They are generated from `public/data.js`, so rebuild them after changing the vocabulary:
+
+```sh
+python3 tools/make_worksheet.py     # needs python3, reportlab, and node
+```
+
 ## Edit the vocabulary
 
 All terms live in `public/data.js`. Each term has a definition, example, memory tip, a "don't mix it up" note,
@@ -33,3 +42,5 @@ appear together as answer choices. Add or change entries there and every activit
 | `public/engine.js` | Question builders, answer renderers, sessions, results |
 | `public/views.js` | Home, flashcards, match-up, study sheet, activity wiring |
 | `public/styles.css` | Styles, dark theme, print layout |
+| `public/printables/` | Worksheet and answer key PDFs |
+| `tools/make_worksheet.py` | Builds the PDFs from `data.js` |

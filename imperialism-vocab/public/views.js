@@ -4,6 +4,10 @@
   const { h, icon, shuffle, pick, TERMS, BY_ID, Engine } = App;
   const ALL_IDS = TERMS.map((t) => t.id);
   const crumb = () => h('a', { class: 'crumb', href: '#/' }, icon('left'), 'All activities');
+  const PDF_ACTIVITY = 'printables/Imperialism-Vocabulary-Activity.pdf';
+  const PDF_KEY = 'printables/Imperialism-Vocabulary-Answer-Key.pdf';
+  const pdfLink = (href, label, cls, ico) =>
+    h('a', { class: 'btn' + (cls ? ' ' + cls : ''), href, target: '_blank', rel: 'noopener' }, icon(ico || 'print'), label, h('span', { class: 'sr-only' }, ' (PDF, opens in a new tab)'));
 
   const fmtClock = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const fmtPrecise = (ms) => { const s = ms / 1000; return Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0'); };
@@ -68,6 +72,11 @@
           h('h3', null, a.title),
           h('p', null, a.blurb),
           badgeFor(a.id)))),
+      h('section', { class: 'card print-card', 'aria-labelledby': 'print-h' },
+        h('div', null,
+          h('h2', { id: 'print-h' }, 'Printable activity'),
+          h('p', null, 'A four-page worksheet with matching, fill-in-the-blank, situations, true or false, short answers and a word search. Print it for class or homework.')),
+        h('div', { class: 'btn-row' }, pdfLink(PDF_ACTIVITY, 'Open worksheet', 'primary'), pdfLink(PDF_KEY, 'Answer key', '', 'check'))),
       h('h2', { class: 'section-title' }, 'The terms'),
       h('div', { class: 'termgrid' }, TERMS.map((t) => {
         const s = App.statusOf(t.id);
@@ -454,7 +463,8 @@
       h('p', { class: 'lede' }, 'Every term with its definition, an example, a memory tip, and a warning about the terms it gets confused with.'),
       h('div', { class: 'g-tools' },
         h('input', { type: 'search', 'aria-label': 'Search terms', placeholder: 'Search terms and definitions…', onInput: (e) => draw(e.target.value) }),
-        h('button', { class: 'btn', type: 'button', onClick: () => window.print() }, icon('print'), 'Print')),
+        h('button', { class: 'btn', type: 'button', onClick: () => window.print() }, icon('print'), 'Print this sheet'),
+        pdfLink(PDF_ACTIVITY, 'Printable activity')),
       list);
     draw('');
     const target = params.get('t');

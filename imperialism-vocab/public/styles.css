@@ -331,3 +331,7 @@ kbd { font-family: inherit; font-size: .8rem; border: 1px solid var(--line); bor
   .results .btn-row { flex-direction: column; align-items: stretch; }
 }
 @media (hover: none) { .kbd-hint { display: none; } }
+
+.print-card { display: flex; gap: 18px 28px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 18px; box-shadow: none; }
+.print-card h2 { font-size: 1.2rem; margin-bottom: 4px; }
+.print-card p { color: var(--muted); max-width: 52ch; }
