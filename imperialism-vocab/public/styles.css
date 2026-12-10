@@ -353,3 +353,10 @@ kbd { font-family: inherit; font-size: .8rem; border: 1px solid var(--line); bor
 
 .big-num.sub-num { font-size: 1.4rem; margin-top: 14px; }
 .big-num.sub-num small { font-size: .85rem; }
+
+.act.done { background: var(--good-soft); border-color: var(--good); }
+.act.done .tile { background: var(--good); color: #fff; }
+.act.done h3 { color: var(--good); }
+.act.done .badge { background: var(--good); border-color: var(--good); color: #fff; }
+:root[data-theme="dark"] .act.done .tile, :root[data-theme="dark"] .act.done .badge { color: #0b2a1a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .act.done .tile, :root:not([data-theme="light"]) .act.done .badge { color: #0b2a1a; } }

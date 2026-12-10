@@ -85,7 +85,7 @@
             h('span', null, 'Accuracy ', h('b', null, answered ? Math.round(rightAll / answered * 100) + '%' : '–'))))),
       h('h2', { class: 'section-title' }, 'Activities'),
       h('div', { class: 'acts' }, ACTIVITIES.map((a) =>
-        h('a', { class: 'act', href: '#/' + a.id },
+        h('a', { class: 'act' + ((st.done || {})[a.id] ? ' done' : ''), href: '#/' + a.id },
           h('span', { class: 'tile' }, icon(a.icon)),
           h('h3', null, a.title),
           h('p', null, a.blurb),
