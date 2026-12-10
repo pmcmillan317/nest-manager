@@ -4,8 +4,6 @@
   const { h, icon, shuffle, pick, TERMS, BY_ID, Engine } = App;
   const ALL_IDS = TERMS.map((t) => t.id);
   const crumb = () => h('a', { class: 'crumb', href: '#/' }, icon('left'), 'All activities');
-  const PDF_ACTIVITY = 'printables/Imperialism-Vocabulary-Activity.pdf';
-  const PDF_KEY = 'printables/Imperialism-Vocabulary-Answer-Key.pdf';
   const PDF_PACKET = 'printables/Imperialism-Study-Packet.pdf';
   const pdfLink = (href, label, cls, ico) =>
     h('a', { class: 'btn' + (cls ? ' ' + cls : ''), href, target: '_blank', rel: 'noopener' }, icon(ico || 'print'), label, h('span', { class: 'sr-only' }, ' (PDF, opens in a new tab)'));
@@ -21,10 +19,15 @@
     { id: 'type', title: 'Type It', icon: 'type', blurb: 'Read a definition and recall the term from memory.' },
     { id: 'truefalse', title: 'True or False', icon: 'tf', blurb: 'Spot the statements that get a term right, and the ones that don’t.' },
     { id: 'scramble', title: 'Unscramble', icon: 'scramble', blurb: 'Rebuild each term from jumbled letters, with the definition as your clue.' },
-    { id: 'test', title: 'Practice Test', icon: 'test', blurb: 'A mixed 20-question check with a full review of every answer at the end.' },
+    { id: 'test', title: 'Practice Test', icon: 'test', blurb: 'A mixed 30-question check (vocabulary plus unit facts) with a full review of every answer at the end.' },
     { id: 'unit', title: 'Unit Review', icon: 'glossary', blurb: 'The teacher’s study guide: reasons for imperialism, the Spanish-American War, Latin America, and the essay prep. Printable.' },
     { id: 'unitquiz', title: 'Unit Quiz', icon: 'quiz', blurb: 'Questions on the unit facts (Alaska, the Maine, the Panama Canal and more), not just the vocabulary.' },
-    { id: 'glossary', title: 'Study Sheet', icon: 'glossary', blurb: 'Definitions, examples, memory tips and look-alike warnings. Printable.' }
+    { id: 'timeline', title: 'Timeline Order', icon: 'cards', blurb: 'Put four events from the study guide in order using the dates it gives.' },
+    { id: 'cause', title: 'Cause and Effect', icon: 'apply', blurb: 'Connect events from the guide to what happened because of them: the Maine, the war, the Roosevelt Corollary, the canal.' },
+    { id: 'compare', title: 'Look-Alikes', icon: 'tf', blurb: 'Decide which of two easily confused terms each statement describes, like Monroe Doctrine vs. Roosevelt Corollary.' },
+    { id: 'cloze', title: 'Fill the Gap', icon: 'type', blurb: 'Finish sentences from the study guide. The missing words are the ones that were bold.' },
+    { id: 'essay', title: 'Essay Builder', icon: 'glossary', blurb: 'Plan and draft the essay for the test, with a checklist that shows which key terms and ideas you have used.' },
+    { id: 'glossary', title: 'Study Sheet', icon: 'glossary', blurb: 'The ten terms with the class definitions and the guide’s notes. Printable.' }
   ];
 
   /* =========================== HOME =========================== */
@@ -75,11 +78,6 @@
           h('h3', null, a.title),
           h('p', null, a.blurb),
           badgeFor(a.id)))),
-      h('section', { class: 'card print-card', 'aria-labelledby': 'print-h' },
-        h('div', null,
-          h('h2', { id: 'print-h' }, 'Printable activity'),
-          h('p', null, 'A four-page worksheet with matching, fill-in-the-blank, situations, true or false, short answers and a word search. Print it for class or homework.')),
-        h('div', { class: 'btn-row' }, pdfLink(PDF_ACTIVITY, 'Open worksheet', 'primary'), pdfLink(PDF_KEY, 'Answer key', '', 'check'))),
       h('section', { class: 'card print-card', 'aria-labelledby': 'packet-h' },
         h('div', null,
           h('h2', { id: 'packet-h' }, 'Study packet for the test'),
@@ -109,7 +107,7 @@
     const weakCount = App.unmasteredIds().length;
 
     function faces(t) {
-      const extras = [h('div', { class: 'sub' }, h('b', null, 'In plain words'), t.plain), t.classNote ? h('div', { class: 'sub' }, h('b', null, 'From class'), t.classNote) : null, h('div', { class: 'sub' }, h('b', null, 'Example'), t.example), h('div', { class: 'sub' }, h('b', null, 'Memory tip'), t.tip)];
+      const extras = [t.note ? h('div', { class: 'sub' }, h('b', null, 'From the guide'), t.note) : null];
       const termBlock = [h('p', { class: 'eyebrow' }, 'Term'), h('p', { class: 'big' }, t.term), h('p', { class: 'say' }, t.say)];
       const defBlock = [h('p', { class: 'eyebrow' }, 'Definition'), h('p', { class: 'defbig' }, t.def)];
       if (dir === 'term') {
@@ -436,7 +434,7 @@
     }
     Engine.startScreen(root, {
       id: 'test', title: 'Practice Test', cta: 'Begin test', groups: [],
-      blurb: 'Twenty questions that mix multiple choice, situations, true or false, and typed answers. You will see the results after the last question, along with a review of every answer.',
+      blurb: 'Thirty questions: twenty on the vocabulary (multiple choice, situations, true or false, typed answers) and ten on the unit facts. You will see the results after the last question, along with a review of every answer.',
       note: st.best.test != null ? 'Your best score: ' + st.best.test + '%' : null,
       onStart: begin
     });
@@ -455,25 +453,22 @@
           App.canSpeak ? h('button', { class: 'icon-btn no-print', type: 'button', 'aria-label': 'Listen to ' + t.term, onClick: () => App.speak(t.term + '. ' + t.def) }, icon('sound')) : null,
           h('span', { class: 'st' }, h('i', { class: 'dot s-' + s }), App.STATUS_LABEL[s])),
         h('p', { class: 'g-def' }, t.def),
-        h('div', { class: 'g-grid' },
-          sub('In plain words', t.plain), t.classNote ? sub('From class', t.classNote) : null,
-          sub('Example', t.example), sub('Memory tip', t.tip),
-          sub('Don’t mix it up', t.contrast), sub('Context', t.context)));
+        t.note ? h('div', { class: 'g-grid' }, sub('From the guide', t.note, true)) : null);
     }
     function draw(q) {
       const needle = (q || '').trim().toLowerCase();
-      const hits = TERMS.filter((t) => !needle || (t.term + ' ' + t.def + ' ' + t.example + ' ' + t.tip + ' ' + t.contrast + ' ' + t.context).toLowerCase().includes(needle));
+      const hits = TERMS.filter((t) => !needle || (t.term + ' ' + t.def + ' ' + (t.note || '')).toLowerCase().includes(needle));
       list.replaceChildren(...(hits.length ? hits.map(item) : [h('p', { class: 'card empty' }, 'No terms match “' + q + '”.')]));
       if (needle) App.announce(hits.length + (hits.length === 1 ? ' term found' : ' terms found'));
     }
     root.append(
       crumb(),
       h('h1', { class: 'page-title' }, 'Study Sheet'),
-      h('p', { class: 'lede' }, 'Every term with its definition, an example, a memory tip, and a warning about the terms it gets confused with.'),
+      h('p', { class: 'lede' }, 'Every term with the class definition and the extra notes from the teacher’s study guide.'),
       h('div', { class: 'g-tools' },
         h('input', { type: 'search', 'aria-label': 'Search terms', placeholder: 'Search terms and definitions…', onInput: (e) => draw(e.target.value) }),
         h('button', { class: 'btn', type: 'button', onClick: () => window.print() }, icon('print'), 'Print this sheet'),
-        pdfLink(PDF_ACTIVITY, 'Printable activity')),
+        pdfLink(PDF_PACKET, 'Study packet (PDF)')),
       list);
     draw('');
     const target = params.get('t');
@@ -487,6 +482,117 @@
       }, 40);
     }
   }, 'Study Sheet');
+
+  /* ---------- shared question-set activities ---------- */
+  function setActivity(id, title, blurb, make, counts, cta) {
+    App.register(id, (root) => {
+      function run(n) {
+        Engine.runSession(root, {
+          title, questions: make(n), immediate: true,
+          onFinish: (results, xp) => Engine.showResults(root, { results, xpGained: xp, retry: () => run(n) })
+        });
+      }
+      Engine.startScreen(root, {
+        id, title, blurb, cta: cta || 'Start',
+        groups: [{ key: 'len', label: 'Length', default: String(counts[1]), choices: counts.map((c) => ({ v: String(c), label: c + ' questions' })) }],
+        onStart: (o) => run(Number(o.len))
+      });
+    }, title);
+  }
+  setActivity('cause', 'Cause and Effect', 'Read what happened, then choose its cause, result or effect. This checks that you understand why events mattered, not just what they were.', (n) => Engine.buildCause(n), [3, 6]);
+  setActivity('cloze', 'Fill the Gap', 'Each sentence comes from the study guide with the bold phrase removed. Choose the phrase that completes it. The bold phrases are the ones the teacher said will be on the test.', (n) => Engine.buildCloze(n), [6, 11]);
+  setActivity('compare', 'Look-Alikes', 'Two terms that are easy to mix up, one statement at a time. Pick the term the statement describes. Press 1 or 2 on your keyboard to answer quickly.', (n) => Engine.buildSort(n), [8, 16]);
+
+  /* =========================== TIMELINE ORDER =========================== */
+  App.register('timeline', (root) => {
+    const events = window.UNIT.timeline;
+    let pool, chosen, checked;
+    const out = h('div');
+    function reset() { pool = shuffle(events.map((_, i) => i)); chosen = []; checked = false; draw(); }
+    function draw() {
+      const poolBtns = pool.map((i) => h('button', { class: 'choice', type: 'button', onClick: () => { chosen.push(i); pool = pool.filter((x) => x !== i); draw(); focusFirst(); } },
+        h('span', { class: 'txt' }, events[i].e)));
+      const rows = chosen.map((i, pos) => {
+        const ok = checked && i === pos;
+        return h('li', { class: checked ? (ok ? 'tl ok' : 'tl no') : 'tl' },
+          h('span', { class: 'tl-n' }, String(pos + 1)),
+          h('span', null, events[i].e, checked ? h('b', null, ' (' + events[i].y + ')') : null),
+          checked ? h('span', { class: 'sr-only' }, ok ? ' Correct place' : ' Wrong place. This event belongs at number ' + (i + 1)) : null);
+      });
+      const right = chosen.filter((i, pos) => i === pos).length;
+      out.replaceChildren(
+        h('p', { class: 'lede' }, 'Tap the events in order, earliest first, using the dates from the study guide. Tap an event in your list to take it back out.'),
+        h('div', { class: 'card panel' },
+          h('h2', { style: 'font-size:1.1rem;margin-bottom:8px' }, 'Your order'),
+          rows.length ? h('ol', { class: 'tl-list' }, rows.map((r, pos) => { if (!checked) { const undo = () => { pool.push(chosen[pos]); chosen.splice(pos, 1); draw(); }; r.setAttribute('tabindex', '0'); r.setAttribute('role', 'button'); r.setAttribute('aria-label', 'Remove: ' + events[chosen[pos]].e); r.addEventListener('click', undo); r.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); undo(); } }); } return r; })) : h('p', { class: 'hint' }, 'Nothing placed yet.'),
+          checked ? h('div', { class: 'feedback ' + (right === events.length ? 'good' : 'bad'), role: 'status' },
+            h('p', { class: 'fb-title' }, icon(right === events.length ? 'check' : 'x'), right + ' of ' + events.length + ' in the right place'),
+            right === events.length ? h('p', null, 'Perfect order.') : h('p', null, 'Correct order: ' + events.map((e) => e.y + ': ' + e.e).join(' → '))) : null),
+        !checked && pool.length ? h('div', { class: 'choices', role: 'group', 'aria-label': 'Events to place' }, poolBtns) : null,
+        h('div', { class: 'btn-row', style: 'margin-top:18px' },
+          !checked && !pool.length ? h('button', { class: 'btn primary', type: 'button', onClick: () => { checked = true; const r = chosen.filter((i, p) => i === p).length; App.addXp(r * 5); draw(); App.announce(r + ' of ' + events.length + ' in the right place'); } }, icon('check'), 'Check my order') : null,
+          h('button', { class: 'btn', type: 'button', onClick: reset }, icon('refresh'), checked ? 'Try again' : 'Start over')));
+    }
+    function focusFirst() { const b = out.querySelector('.choice'); if (b) b.focus({ preventScroll: true }); }
+    root.append(crumb(), h('h1', { class: 'page-title' }, 'Timeline Order'), out);
+    reset();
+  }, 'Timeline Order');
+
+  /* =========================== ESSAY BUILDER =========================== */
+  App.register('essay', (root) => {
+    const st = App.store();
+    const key = 'essay-draft';
+    const checks = [
+      { id: 'imp', label: 'Defines or uses imperialism', re: /imperialis/i },
+      { id: 'exp', label: 'Discusses expansionism', re: /expansion/i },
+      { id: 'mon', label: 'Mentions the Monroe Doctrine', re: /monroe/i },
+      { id: 'land', label: 'Gives an example of growth (Alaska, Hawaii, Samoa)', re: /alaska|hawaii|samoa/i },
+      { id: 'war', label: 'Explains the Spanish-American War (Maine, Cuba, Philippines, Puerto Rico)', re: /spanish|maine|philippines|puerto rico|cuba/i },
+      { id: 'latam', label: 'Covers Latin America (Roosevelt Corollary, Panama Canal, Mexico)', re: /roosevelt|panama|mexico|latin america/i },
+      { id: 'ally', label: 'Discusses alliances', re: /alliance|allies|ally/i },
+      { id: 'help', label: 'Says how alliances help OR hurt the U.S.', re: /\b(help|helps|helped|helping|benefit|hurt|hurts|harm|harmed|drag|dragged)\b/i },
+      { id: 'power', label: 'Connects it all to becoming a world power', re: /world power|superpower|global power/i }
+    ];
+    const vocab = TERMS.map((t) => ({ t, re: new RegExp(t.term.replace(/ /g, '\\s+'), 'i') }));
+    const area = h('textarea', { id: 'essay-text', rows: 14, 'aria-describedby': 'essay-count', placeholder: 'Start with your main idea: how did imperialism help the United States become a world power?', style: 'width:100%;font:inherit;line-height:1.55;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)' });
+    area.value = st.prefs[key] || '';
+    const count = h('p', { id: 'essay-count', class: 'hint' });
+    const list = h('ul', { class: 'ck-list' });
+    const used = h('p', { class: 'sub' });
+    function update() {
+      const text = area.value;
+      st.prefs[key] = text; App.save();
+      const words = (text.trim().match(/\S+/g) || []).length;
+      count.textContent = words + (words === 1 ? ' word' : ' words') + '. Your draft is saved on this device.';
+      list.replaceChildren(...checks.map((c) => { const ok = c.re.test(text); return h('li', { class: ok ? 'ck on' : 'ck' }, icon(ok ? 'check' : 'x'), h('span', null, c.label), h('span', { class: 'sr-only' }, ok ? ' (done)' : ' (not yet)')); }));
+      const hit = vocab.filter((x) => x.re.test(text)).map((x) => x.t.term);
+      used.textContent = hit.length ? 'Vocabulary used (' + hit.length + ' of ' + TERMS.length + '): ' + hit.join(', ') : 'No vocabulary words used yet. Try to work in at least five.';
+    }
+    area.addEventListener('input', update);
+    root.append(
+      crumb(),
+      h('h1', { class: 'page-title' }, 'Essay Builder'),
+      h('p', { class: 'lede' }, 'Be prepared to write about how the United States became a world power due to imperialism. Discuss expansionism and how America grew after the Monroe Doctrine, and how alliances with other countries can help or hurt the United States.'),
+      h('div', { class: 'card panel' },
+        h('h2', { style: 'font-size:1.1rem' }, 'What the guide says to include'),
+        h('ul', { class: 'u-list' },
+          h('li', null, 'How the United States became a world power due to imperialism.'),
+          h('li', null, 'Expansionism, and how America grew after the Monroe Doctrine.'),
+          h('li', null, 'Alliances with other countries, and how they help or hurt the United States.'),
+          h('li', null, 'Your vocabulary words, used correctly.')),
+        h('p', { class: 'hint' }, 'Sentence starters: “Imperialism helped the United States become a world power because…” • “After the Monroe Doctrine, the U.S. grew by…” • “An alliance can help the U.S. by… but it can also hurt because…”')),
+      h('label', { for: 'essay-text', style: 'display:block;font-weight:700;margin:18px 0 8px' }, 'Your draft'),
+      area, count,
+      h('div', { class: 'card panel', style: 'margin-top:16px' },
+        h('h2', { style: 'font-size:1.1rem;margin-bottom:8px' }, 'Did you cover it?'),
+        list, used,
+        h('p', { class: 'hint' }, 'This checklist only looks for key words. It cannot tell you whether your ideas are correct or well explained, so reread your draft against the Unit Review page.')),
+      h('div', { class: 'btn-row no-print', style: 'margin-top:16px' },
+        h('a', { class: 'btn', href: '#/unit' }, icon('glossary'), 'Unit Review'),
+        h('button', { class: 'btn', type: 'button', onClick: () => { if (!area.value || confirm('Clear your draft?')) { area.value = ''; update(); area.focus(); } } }, icon('refresh'), 'Clear draft'),
+        h('button', { class: 'btn', type: 'button', onClick: () => window.print() }, icon('print'), 'Print')));
+    update();
+  }, 'Essay Builder');
 
   /* =========================== UNIT REVIEW =========================== */
   const rich = (text) => text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? h('b', null, part) : part));

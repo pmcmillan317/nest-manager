@@ -47,7 +47,7 @@ def lines(n,gap=22):
 # ---------- cover ----------
 E+= [Spacer(1,1.2*inch),Paragraph('U.S. HISTORY',S('e',fontName='Times-Bold',fontSize=11,textColor=GOLD)),
      Paragraph('Imperialism<br/>Unit Exam Study Packet',S('cv',fontName='Times-Bold',fontSize=34,leading=40,textColor=NAVY,spaceAfter=10)),rule(),Spacer(1,10),
-     Paragraph('Everything for the test in one place: the ten vocabulary words with the class definitions, the unit facts from the study guide, an essay planner, and practice questions with an answer key.',S('c',fontSize=13,leading=18)),Spacer(1,20)]
+     Paragraph('Everything is taken from the teacher’s Imperialism Unit Exam Study Guide: the ten vocabulary words with the class definitions, the unit facts, an essay planner, and practice questions with an answer key.',S('c',fontSize=13,leading=18)),Spacer(1,20)]
 parts=[['1','Vocabulary: the 10 terms'],['2','Unit facts from the study guide'],['3','Timeline'],['4','Essay planner'],['5','Practice: matching, fill-in, multiple choice, true/false, essay'],['6','Answer key']]
 t=Table([[Paragraph('<b>%s</b>'%a,body),Paragraph(b,body)] for a,b in parts],colWidths=[.4*inch,5.5*inch]); t.setStyle(TableStyle([('LINEBELOW',(0,0),(-1,-1),.5,LINE),('TOPPADDING',(0,0),(-1,-1),6),('BOTTOMPADDING',(0,0),(-1,-1),6)])); E.append(t)
 E+=[Spacer(1,26),Paragraph('How to use it',h2),
@@ -57,14 +57,11 @@ E+=[Spacer(1,26),Paragraph('How to use it',h2),
     Paragraph('4. Practice more online with flashcards, games and quizzes on the Imperialism Vocab site.',bul),PageBreak()]
 
 # ---------- vocab ----------
-E+=[Paragraph('1. Vocabulary',h1),rule(),Spacer(1,4),Paragraph('Definitions are the class definitions from the teacher’s study guide.',small),Spacer(1,6)]
+E+=[Paragraph('1. Vocabulary',h1),rule(),Spacer(1,4),Paragraph('Definitions and notes are word for word from the teacher’s study guide.',small),Spacer(1,6)]
 for i,t_ in enumerate(V,1):
     rows=[[Paragraph('%d. %s'%(i,esc(t_['term'])),term),Paragraph(esc(t_['say']),S('sy',fontName='Times-Italic',fontSize=10,textColor=GREY,alignment=2))],
-          [Paragraph('<font color="#9a6b1a"><b>CLASS DEFINITION</b></font><br/>%s'%esc(t_['def']),cardp),''],
-          [Paragraph('<font color="#9a6b1a"><b>IN PLAIN WORDS</b></font><br/>%s%s'%(esc(t_['plain']),(' '+esc(t_['classNote'])) if t_.get('classNote') else ''),cardp),'']]
-    rows+= [[Paragraph('<font color="#9a6b1a"><b>EXAMPLE</b></font><br/>%s'%esc(t_['example']),cardp),''],
-            [Paragraph('<font color="#9a6b1a"><b>MEMORY TIP</b></font><br/>%s'%esc(t_['tip']),cardp),''],
-            [Paragraph('<font color="#9a6b1a"><b>DON’T MIX IT UP</b></font><br/>%s'%esc(t_['contrast']),cardp),'']]
+          [Paragraph('<font color="#9a6b1a"><b>CLASS DEFINITION</b></font><br/>%s'%esc(t_['def']),cardp),'']]
+    if t_.get('note'): rows.append([Paragraph('<font color="#9a6b1a"><b>FROM THE GUIDE</b></font><br/>%s'%esc(t_['note']),cardp),''])
     tb=Table(rows,colWidths=[doc.width*0.72,doc.width*0.28])
     st=[('SPAN',(0,r),(1,r)) for r in range(1,len(rows))]+[('BACKGROUND',(0,0),(-1,0),PAPER),('BOX',(0,0),(-1,-1),.8,LINE),('LINEBELOW',(0,0),(-1,0),.8,GOLD),
         ('TOPPADDING',(0,0),(-1,-1),2.5),('BOTTOMPADDING',(0,0),(-1,-1),2.5),('LEFTPADDING',(0,0),(-1,-1),8),('VALIGN',(0,0),(-1,-1),'TOP')]
@@ -82,10 +79,8 @@ for s in U['sections']:
 E+=[Spacer(1,8),KeepTogether([Paragraph(esc(U['essay']['title']),h2),Paragraph(rich(U['essay']['lead']),body)]+[Paragraph(rich(b),bul,bulletText='•') for b in U['essay']['points']]+[Paragraph('<b>%s</b>'%esc(U['essay']['note']),body)])]
 
 # ---------- timeline ----------
-E+=[CondPageBreak(3.2*inch),Paragraph('3. Timeline',h1),rule(),Spacer(1,6)]
-TL=[('1823','Monroe Doctrine: Europe cannot interfere in the Western Hemisphere.'),('1867','The U.S. buys Alaska from Russia for 7 million dollars.'),('1890s','The U.S. annexes Hawaii and gains territory in Samoa.'),
-    ('1898','Spanish-American War (April to July, four months). The Maine sinks; yellow journalism stirs up support. The U.S. acquires the Philippines and Puerto Rico.'),
-    ('1904','Roosevelt Corollary: the U.S. claims the right to use military force to keep order in Latin America.'),('1914','The Panama Canal is completed. World War I begins and the U.S. is neutral.')]
+E+=[CondPageBreak(3.2*inch),Paragraph('3. Timeline',h1),rule(),Spacer(1,6),Paragraph('Dates are the ones given in the study guide.',small),Spacer(1,4)]
+TL=[(x['y'],x['e']+'.') for x in U['timeline']]
 t=Table([[Paragraph('<b>%s</b>'%a,S('tl',fontName='Times-Bold',textColor=NAVY,fontSize=12)),Paragraph(esc(b),body)] for a,b in TL],colWidths=[.9*inch,doc.width-.9*inch])
 t.setStyle(TableStyle([('LINEBELOW',(0,0),(-1,-1),.5,LINE),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),5)])); E+=[t,PageBreak()]
 
@@ -95,9 +90,9 @@ E+=[Paragraph('4. Essay planner',h1),rule(),Spacer(1,6),
     Paragraph('Words to use',h2),
     Paragraph('imperialism • expansionism • Monroe Doctrine • Roosevelt Corollary • Manifest Destiny • sphere of influence • markets for foreign trade • Western culture • Alaska • Hawaii • Samoa • Spanish-American War • Maine • yellow journalism • Philippines • Puerto Rico • Panama Canal • neutrality • isolationism • alliances',S('wb',fontName='Times-Italic')),Spacer(1,8)]
 for title,hint,n in [('Introduction and main idea (thesis)','One sentence: how did imperialism make the U.S. a world power?',2),
-                     ('Body 1: Expansionism and the Monroe Doctrine','How did America grow? (Alaska, Hawaii, Samoa). What did the Monroe Doctrine say?',3),
-                     ('Body 2: The Spanish-American War and Latin America','Causes, results (Philippines, Puerto Rico), Roosevelt Corollary, Panama Canal.',3),
-                     ('Body 3: Alliances: help or hurt?','Pick a side and give a reason. Remember neutrality and isolationism.',3),
+                     ('Body 1: Expansionism and the Monroe Doctrine','How did America grow after the Monroe Doctrine? (Alaska, Hawaii, Samoa)',3),
+                     ('Body 2: The Spanish-American War and Latin America','Causes, results (Philippines, Puerto Rico), Roosevelt Corollary, Panama Canal, Wilson and Mexico.',3),
+                     ('Body 3: Alliances: help or hurt?','Explain how alliances with other countries can help or hurt the United States.',3),
                      ('Conclusion','Restate your main idea in new words.',2)]:
     E+=[KeepTogether([Paragraph('<b>%s</b>'%esc(title),S('pt',textColor=NAVY,spaceBefore=4)),Paragraph(esc(hint),small),lines(n,19)]),Spacer(1,4)]
 E.append(PageBreak())
@@ -110,8 +105,7 @@ E.append(Paragraph('A. Matching: write the letter of the definition next to each
 order=list(range(10)); rnd.shuffle(order)
 letters='ABCDEFGHIJ'
 terms_col=[Paragraph('____ %d. %s'%(i+1,esc(t_['term'])),body) for i,t_ in enumerate(V)]
-defs_col=[Paragraph('<b>%s.</b> %s'%(letters[j],esc(V[k]['def'] if len(V[k]['def'])<95 else V[k]['plain'])),S('dd',fontSize=10,leading=12.5)) for j,k in enumerate(order)]
-# long official defs are shortened to the plain-words version for matching so the page stays readable
+defs_col=[Paragraph('<b>%s.</b> %s'%(letters[j],esc(V[k]['def'])),S('dd',fontSize=10,leading=12.5)) for j,k in enumerate(order)]
 key_match={V[k]['term']:letters[j] for j,k in enumerate(order)}
 t=Table([[terms_col[i],defs_col[i]] for i in range(10)],colWidths=[doc.width*0.36,doc.width*0.64]); t.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),4),('BOTTOMPADDING',(0,0),(-1,-1),4),('LINEBELOW',(0,0),(-1,-1),.3,LINE)])); E+=[t,Spacer(1,6)]
 # B fill-in
@@ -148,6 +142,6 @@ for i,x in enumerate(mc,1): E.append(Paragraph('%d. %s'%(i,esc(x['why'])),small)
 E.append(Paragraph('D. True or false',h2))
 for i,x in enumerate(tf,1): E.append(Paragraph('%d. <b>%s</b>. %s'%(i,'True' if x['c'][0] else 'False',esc(x['why'])),body))
 E.append(Paragraph('E. Essay: ideas to include',h2))
-for b in ['A clear main idea: imperialism helped the U.S. become a world power.','Expansionism: Alaska (1867), Hawaii and Samoa (1890s); the Monroe Doctrine warned Europe to stay out of the Western Hemisphere.','Spanish-American War (1898): the Maine, yellow journalism, helping Cuba; the U.S. acquired the Philippines and Puerto Rico.','Latin America: Roosevelt Corollary, Panama Canal (1914), Wilson sending troops to Mexico.','Alliances: at least one way they help (trade, protection, partners) and one way they hurt (being pulled into wars, losing independence).','Vocabulary used correctly.']:
+for b in ['How the United States became a world power due to imperialism.','Expansionism, and how America grew after the Monroe Doctrine. Use the Unit Review facts: Alaska, Hawaii and Samoa.','The Spanish-American War and U.S. involvement in Latin America, using the facts in section 2.','Alliances with other countries, and how they help or hurt the United States. The guide does not list specific alliances, so use what your class discussed.','Vocabulary words used correctly.']:
     E.append(Paragraph(esc(b),bul,bulletText='•'))
 doc.build(E); print('built')

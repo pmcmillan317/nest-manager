@@ -340,3 +340,13 @@ kbd { font-family: inherit; font-size: .8rem; border: 1px solid var(--line); bor
 .u-list li { line-height: 1.5; }
 .g-item p + p { margin-top: 10px; }
 .g-item b { color: var(--ink); }
+
+/* timeline + essay builder */
+.tl-list { list-style: none; padding: 0; display: grid; gap: 8px; }
+.tl { display: flex; gap: 12px; align-items: baseline; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; }
+.tl.ok { border-color: var(--good, #2f7d52); } .tl.no { border-color: var(--bad, #b3402f); }
+.tl-n { font-weight: 800; color: var(--accent-ink); min-width: 1.2em; }
+.ck-list { list-style: none; padding: 0; display: grid; gap: 6px; margin-bottom: 10px; }
+.ck { display: flex; gap: 10px; align-items: center; color: var(--muted); }
+.ck.on { color: var(--ink); font-weight: 600; }
+.ck svg { flex: none; }

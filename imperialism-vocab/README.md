@@ -2,7 +2,7 @@
 
 A study app for the Imperialism unit: ten vocabulary terms with the class definitions, the unit facts from the teacher’s study guide, eleven activities, and a printable PDF study packet. Progress is saved on the device.
 
-**Activities:** Flashcards, Match-Up, Multiple Choice, Apply It (situations), Type It, True or False, Unscramble, Practice Test, and a printable Study Sheet.
+**Activities:** Flashcards, Match-Up, Study Sheet, Unit Review, Essay Builder, Timeline Order, Multiple Choice, Apply It, Type It, True or False, Unscramble, Cause and Effect, Look-Alikes, Fill the Gap, Unit Quiz, and a 30-question Practice Test. All content comes from the teacher's study guide.
 
 It is plain HTML, CSS and JavaScript with no build step and no dependencies.
 
@@ -18,20 +18,17 @@ cd public && python3 -m http.server 8123   # then open http://localhost:8123
 npx wrangler deploy     # publishes ./public as the "imperialism-vocab" Worker with static assets
 ```
 
-## Printable worksheet
+## Study packet
 
-`public/printables/` holds a four-page student worksheet and a two-page answer key (both linked from the app).
-They are generated from `public/data.js`, so rebuild them after changing the vocabulary:
+`public/printables/Imperialism-Study-Packet.pdf` is a 10-page printable packet (vocabulary, timeline, practice, answer key). It is built from `public/data.js`; rebuild after changing content:
 
 ```sh
-python3 tools/make_worksheet.py     # needs python3, reportlab, and node
+python3 tools/make_packet.py     # needs python3, reportlab, and node
 ```
 
-## Edit the vocabulary
+## Edit the content
 
-All terms live in `public/data.js`. Each term has a definition, example, memory tip, a "don't mix it up" note,
-two practice situations, two true/false facts, and a `confusable` list. The confusable list controls which terms
-appear together as answer choices. Add or change entries there and every activity picks them up.
+`public/data.js` holds `VOCAB` (term, definition, guide note, confusables, scenarios, true/false facts) and `UNIT` (guide sections, essay, quiz questions, timeline, cause/effect, sorts, fill-the-gap). Keep everything to what the study guide says.
 
 ## Files
 
@@ -41,7 +38,6 @@ appear together as answer choices. Add or change entries there and every activit
 | `public/core.js` | Helpers, saved progress and mastery, header, router |
 | `public/engine.js` | Question builders, answer renderers, sessions, results |
 | `public/views.js` | Home, flashcards, match-up, study sheet, activity wiring |
-| `public/Imperialism-Study-Packet.pdf` | Printable study packet (built from data.js) |
 | `public/styles.css` | Styles, dark theme, print layout |
-| `public/printables/` | Worksheet and answer key PDFs |
-| `tools/make_worksheet.py` | Builds the PDFs from `data.js` |
+| `public/printables/` | Study packet PDF |
+| `tools/make_packet.py` | Builds the packet PDF from `data.js` |

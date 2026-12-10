@@ -32,7 +32,9 @@
   /* ---------- question builders ---------- */
   function distractors(term, n) {
     const conf = shuffle((term.confusable || []).map((id) => BY_ID[id]).filter(Boolean));
-    const rest = shuffle(TERMS.filter((t) => t.id !== term.id && !conf.includes(t)));
+    const wc = (t) => t.def.split(' ').length;
+    // prefer other terms whose definition is about as long, so length never gives the answer away
+    const rest = shuffle(TERMS.filter((t) => t.id !== term.id && !conf.includes(t))).sort((a, b) => Math.abs(wc(a) - wc(term)) - Math.abs(wc(b) - wc(term)) + (Math.random() - .5) * 8);
     return conf.slice(0, Math.min(2, n)).concat(rest).slice(0, n);
   }
   function rotating(map, key, len) {
@@ -44,6 +46,23 @@
 
   /* Unit-review questions carry their own text; vocabulary questions look the term up. */
   const termFor = (q) => BY_ID[q.termId] || { term: q.topic, def: q.answer, contrast: null };
+
+  const unitChoice = (topic, eyebrow, body, labels, why) => ({
+    kind: 'unit', unit: true, termId: 'unit:' + topic, topic, type: 'choice', eyebrow, body, quote: true,
+    choices: shuffle(labels.map((label, i) => ({ label, correct: i === 0 }))), correctLabel: labels[0], answer: why
+  });
+  const buildCause = (n) => shuffle(window.UNIT.cause).slice(0, n).map((x, i) => unitChoice('Cause and effect', 'Cause and effect: ' + x.ask, x.cause, x.c, x.why));
+  const buildCloze = (n) => shuffle(window.UNIT.cloze).slice(0, n).map((x) => unitChoice('Fill the gap', 'Which phrase completes the sentence?', x.s, x.c, x.why));
+  function buildSort(n) {
+    const all = [];
+    window.UNIT.sorts.forEach((g) => g.items.forEach((it) => all.push({ g, it })));
+    return shuffle(all).slice(0, n).map(({ g, it }) => {
+      const q = unitChoice(g.a + ' or ' + g.b, 'Which term does this describe?', it.s, [it.k === 'a' ? g.a : g.b, it.k === 'a' ? g.b : g.a], it.why);
+      q.two = true; q.keys = ['1', '2']; q.choices = [{ label: g.a, correct: it.k === 'a' }, { label: g.b, correct: it.k === 'b' }];
+      q.correctLabel = it.k === 'a' ? g.a : g.b;
+      return q;
+    });
+  }
 
   function buildUnitQuestions(count) {
     const bank = shuffle(window.UNIT.questions);
@@ -72,6 +91,7 @@
     if (kind === 'mcDef' || kind === 'mcTerm') {
       const opts = shuffle([term].concat(distractors(term, 3)));
       const def = kind === 'mcDef';
+      const lab = (t) => t.def;
       return Object.assign(base, {
         type: 'choice',
         eyebrow: def ? 'What does this term mean?' : 'Which term matches this definition?',
@@ -79,8 +99,8 @@
         say: def ? term.say : null,
         body: def ? null : term.def,
         quote: !def,
-        choices: opts.map((t) => ({ label: def ? t.def : t.term, correct: t.id === term.id })),
-        correctLabel: def ? term.def : term.term,
+        choices: opts.map((t) => ({ label: def ? lab(t) : t.term, correct: t.id === term.id })),
+        correctLabel: def ? lab(term) : term.term,
         answer: def ? term.term + ' means: ' + term.def : null
       });
     }
@@ -183,7 +203,7 @@
       const round_qs = order.map((id, i) => { seen.add(id + ':' + kinds[i]); return build(kinds[i], BY_ID[id], ctx); });
       qs.push(...shuffle(round_qs));
     }
-    return qs;
+    return qs.concat(buildUnitQuestions(10));
   }
 
   /* ---------- renderers ---------- */
@@ -475,7 +495,7 @@
     const total = o.results.length;
     const right = o.results.filter((r) => r.correct).length;
     const pct = Math.round((right / total) * 100);
-    const missedTerms = [...new Set(o.results.filter((r) => !r.correct).map((r) => r.q.termId))];
+    const missedTerms = [...new Set(o.results.filter((r) => !r.correct && BY_ID[r.q.termId]).map((r) => r.q.termId))];
     const items = o.reviewAll ? o.results : o.results.filter((r) => !r.correct);
     const actions = [];
     if (missedTerms.length && o.retryMissed) actions.push(h('button', { class: 'btn primary', type: 'button', onClick: () => o.retryMissed(missedTerms) }, icon('refresh'), 'Practice the ' + missedTerms.length + (missedTerms.length === 1 ? ' term' : ' terms') + ' I missed'));
@@ -532,5 +552,5 @@
           } }, cfg.cta || 'Start', icon('right')))));
   }
 
-  App.Engine = { buildUnitQuestions, buildQuestions, buildTest, runSession, showResults, startScreen, judge };
+  App.Engine = { buildCause, buildCloze, buildSort, buildUnitQuestions, buildQuestions, buildTest, runSession, showResults, startScreen, judge };
 })();
