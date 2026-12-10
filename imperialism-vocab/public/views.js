@@ -5,6 +5,7 @@
   const ALL_IDS = TERMS.map((t) => t.id);
   const crumb = () => h('a', { class: 'crumb', href: '#/' }, icon('left'), 'All activities');
   const PDF_PACKET = 'printables/Imperialism-Study-Packet.pdf';
+  const PDF_REVIEW = 'printables/Imperialism-Review-Packet.pdf';
   const pdfLink = (href, label, cls, ico) =>
     h('a', { class: 'btn' + (cls ? ' ' + cls : ''), href, target: '_blank', rel: 'noopener' }, icon(ico || 'print'), label, h('span', { class: 'sr-only' }, ' (PDF, opens in a new tab)'));
 
@@ -37,6 +38,10 @@
     TERMS.forEach((t) => counts[App.statusOf(t.id)]++);
     const total = TERMS.length;
     const answered = Object.values(st.terms).reduce((a, r) => a + r.right + r.wrong, 0);
+    const U = window.UNIT;
+    const unitTotal = U.questions.length + U.cause.length + U.cloze.length + U.sorts.reduce((a, g) => a + g.items.length, 0);
+    const unitDone = Math.min(unitTotal, Object.keys(st.unit || {}).length);
+    const actDone = ACTIVITIES.filter((a) => (st.done || {})[a.id]).length;
     const rightAll = Object.values(st.terms).reduce((a, r) => a + r.right, 0);
 
     let rec;
@@ -48,8 +53,9 @@
     const legendItem = (key) => h('li', null, h('i', { class: 'dot s-' + key }), App.STATUS_LABEL[key] + ' ', h('b', { style: 'color:var(--ink)' }, String(counts[key])));
 
     const badgeFor = (id) => {
-      if (id === 'match' && st.best.match) return h('span', { class: 'badge' }, 'Best ' + fmtClock(st.best.match));
+      if (id === 'match' && st.best.match) return h('span', { class: 'badge good' }, 'Best ' + fmtClock(st.best.match));
       if (id === 'test' && st.best.test != null) return h('span', { class: 'badge' + (st.best.test === 100 ? ' good' : '') }, 'Best ' + st.best.test + '%');
+      if ((st.done || {})[id]) return h('span', { class: 'badge good' }, 'Done');
       return null;
     };
 
@@ -68,6 +74,12 @@
           h('div', { class: 'stackbar', role: 'img', 'aria-label': counts.mastered + ' mastered, ' + counts.getting + ' getting there, ' + counts.learning + ' learning, ' + counts.new + ' new' },
             seg('mastered', 's-mastered'), seg('getting', 's-getting'), seg('learning', 's-learning')),
           h('ul', { class: 'legend' }, ['mastered', 'getting', 'learning', 'new'].map(legendItem)),
+          h('p', { class: 'big-num sub-num' }, String(unitDone), h('small', null, ' of ' + unitTotal + ' unit facts answered correctly')),
+          h('div', { class: 'stackbar', role: 'img', 'aria-label': unitDone + ' of ' + unitTotal + ' unit facts answered correctly' },
+            h('span', { class: 's-mastered', style: 'width:' + (unitDone / unitTotal * 100) + '%' })),
+          h('p', { class: 'big-num sub-num' }, String(actDone), h('small', null, ' of ' + ACTIVITIES.length + ' activities finished')),
+          h('div', { class: 'stackbar', role: 'img', 'aria-label': actDone + ' of ' + ACTIVITIES.length + ' activities finished' },
+            h('span', { class: 's-getting', style: 'width:' + (actDone / ACTIVITIES.length * 100) + '%' })),
           h('div', { class: 'stats-row' },
             h('span', null, 'Answered ', h('b', null, String(answered))),
             h('span', null, 'Accuracy ', h('b', null, answered ? Math.round(rightAll / answered * 100) + '%' : '–'))))),
@@ -81,8 +93,8 @@
       h('section', { class: 'card print-card', 'aria-labelledby': 'packet-h' },
         h('div', null,
           h('h2', { id: 'packet-h' }, 'Study packet for the test'),
-          h('p', null, 'The class definitions, the unit facts from the study guide, a timeline, an essay planner, and practice questions with an answer key. 12 pages.')),
-        h('div', { class: 'btn-row' }, pdfLink(PDF_PACKET, 'Open study packet', 'primary'), h('a', { class: 'btn', href: '#/unit' }, icon('glossary'), 'Unit review'))),
+          h('p', null, 'The class definitions, the unit facts from the study guide, a timeline, an essay planner, and practice questions with an answer key. 10 pages. The review packet is 6 worksheets printed double-sided, with each answer key on the back.')),
+        h('div', { class: 'btn-row' }, pdfLink(PDF_PACKET, 'Open study packet', 'primary'), pdfLink(PDF_REVIEW, 'Review packet (double-sided)'), h('a', { class: 'btn', href: '#/unit' }, icon('glossary'), 'Unit review'))),
       h('h2', { class: 'section-title' }, 'The terms'),
       h('div', { class: 'termgrid' }, TERMS.map((t) => {
         const s = App.statusOf(t.id);
@@ -182,6 +194,7 @@
       cardEl = null;
       const known = deck.filter((id) => marks[id] === 'known');
       const again = deck.filter((id) => marks[id] !== 'known');
+      App.markDone('flashcards');
       stage.replaceChildren(h('section', { class: 'card results' },
         h('h2', null, 'Deck complete'),
         h('p', { class: 'sub' }, 'You knew ' + known.length + ' of ' + deck.length + ' cards' + (again.length ? ', and ' + again.length + ' still need practice.' : '. Nice work!')),
@@ -318,6 +331,7 @@
         if (isBest) st.best.match = total;
         const bonus = Math.max(5, 30 - mistakes * 5);
         App.addXp(bonus);
+        App.markDone('match');
         App.save();
         root.replaceChildren(crumb(),
           h('section', { class: 'card results' },
@@ -442,6 +456,7 @@
 
   /* =========================== STUDY SHEET =========================== */
   App.register('glossary', (root, params) => {
+    App.markDone('glossary');
     const list = h('div', { class: 'g-list' });
     const sub = (label, text, wide) => h('div', { class: 'sub' + (wide ? ' wide' : '') }, h('b', null, label), text);
     function item(t) {
@@ -530,7 +545,7 @@
             right === events.length ? h('p', null, 'Perfect order.') : h('p', null, 'Correct order: ' + events.map((e) => e.y + ': ' + e.e).join(' → '))) : null),
         !checked && pool.length ? h('div', { class: 'choices', role: 'group', 'aria-label': 'Events to place' }, poolBtns) : null,
         h('div', { class: 'btn-row', style: 'margin-top:18px' },
-          !checked && !pool.length ? h('button', { class: 'btn primary', type: 'button', onClick: () => { checked = true; const r = chosen.filter((i, p) => i === p).length; App.addXp(r * 5); draw(); App.announce(r + ' of ' + events.length + ' in the right place'); } }, icon('check'), 'Check my order') : null,
+          !checked && !pool.length ? h('button', { class: 'btn primary', type: 'button', onClick: () => { checked = true; App.markDone('timeline'); const r = chosen.filter((i, p) => i === p).length; App.addXp(r * 5); draw(); App.announce(r + ' of ' + events.length + ' in the right place'); } }, icon('check'), 'Check my order') : null,
           h('button', { class: 'btn', type: 'button', onClick: reset }, icon('refresh'), checked ? 'Try again' : 'Start over')));
     }
     function focusFirst() { const b = out.querySelector('.choice'); if (b) b.focus({ preventScroll: true }); }
@@ -563,6 +578,7 @@
       const text = area.value;
       st.prefs[key] = text; App.save();
       const words = (text.trim().match(/\S+/g) || []).length;
+      if (words >= 50) App.markDone('essay');
       count.textContent = words + (words === 1 ? ' word' : ' words') + '. Your draft is saved on this device.';
       list.replaceChildren(...checks.map((c) => { const ok = c.re.test(text); return h('li', { class: ok ? 'ck on' : 'ck' }, icon(ok ? 'check' : 'x'), h('span', null, c.label), h('span', { class: 'sr-only' }, ok ? ' (done)' : ' (not yet)')); }));
       const hit = vocab.filter((x) => x.re.test(text)).map((x) => x.t.term);
@@ -600,6 +616,7 @@
 
   App.register('unit', (root) => {
     const U = window.UNIT;
+    App.markDone('unit');
     const sec = (s) => h('section', { class: 'card g-item', id: 'unit-' + s.id },
       h('header', null, h('h2', null, s.title)),
       s.intro ? h('p', null, s.intro) : null,

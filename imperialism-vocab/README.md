@@ -26,6 +26,8 @@ npx wrangler deploy     # publishes ./public as the "imperialism-vocab" Worker w
 python3 tools/make_packet.py     # needs python3, reportlab, and node
 ```
 
+`public/printables/Imperialism-Review-Packet.pdf` is a 12-page double-sided review packet: six worksheets, each with its answer key on the back (print double-sided, flip on the long edge). Rebuild with `python3 tools/make_review_packet.py`.
+
 ## Edit the content
 
 `public/data.js` holds `VOCAB` (term, definition, guide note, confusables, scenarios, true/false facts) and `UNIT` (guide sections, essay, quiz questions, timeline, cause/effect, sorts, fill-the-gap). Keep everything to what the study guide says.
@@ -40,4 +42,5 @@ python3 tools/make_packet.py     # needs python3, reportlab, and node
 | `public/views.js` | Home, flashcards, match-up, study sheet, activity wiring |
 | `public/styles.css` | Styles, dark theme, print layout |
 | `public/printables/` | Study packet PDF |
-| `tools/make_packet.py` | Builds the packet PDF from `data.js` |
+| `tools/make_packet.py` | Builds the study packet PDF from `data.js` |
+| `tools/make_review_packet.py` | Builds the double-sided review packet PDF |

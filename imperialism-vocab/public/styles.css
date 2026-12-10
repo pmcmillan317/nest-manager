@@ -350,3 +350,6 @@ kbd { font-family: inherit; font-size: .8rem; border: 1px solid var(--line); bor
 .ck { display: flex; gap: 10px; align-items: center; color: var(--muted); }
 .ck.on { color: var(--ink); font-weight: 600; }
 .ck svg { flex: none; }
+
+.big-num.sub-num { font-size: 1.4rem; margin-top: 14px; }
+.big-num.sub-num small { font-size: .85rem; }

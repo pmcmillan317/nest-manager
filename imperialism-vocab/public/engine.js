@@ -47,17 +47,17 @@
   /* Unit-review questions carry their own text; vocabulary questions look the term up. */
   const termFor = (q) => BY_ID[q.termId] || { term: q.topic, def: q.answer, contrast: null };
 
-  const unitChoice = (topic, eyebrow, body, labels, why) => ({
-    kind: 'unit', unit: true, termId: 'unit:' + topic, topic, type: 'choice', eyebrow, body, quote: true,
+  const unitChoice = (topic, eyebrow, body, labels, why, uid) => ({
+    uid, kind: 'unit', unit: true, termId: 'unit:' + topic, topic, type: 'choice', eyebrow, body, quote: true,
     choices: shuffle(labels.map((label, i) => ({ label, correct: i === 0 }))), correctLabel: labels[0], answer: why
   });
-  const buildCause = (n) => shuffle(window.UNIT.cause).slice(0, n).map((x, i) => unitChoice('Cause and effect', 'Cause and effect: ' + x.ask, x.cause, x.c, x.why));
-  const buildCloze = (n) => shuffle(window.UNIT.cloze).slice(0, n).map((x) => unitChoice('Fill the gap', 'Which phrase completes the sentence?', x.s, x.c, x.why));
+  const buildCause = (n) => shuffle(window.UNIT.cause).slice(0, n).map((x) => unitChoice('Cause and effect', 'Cause and effect: ' + x.ask, x.cause, x.c, x.why, 'c' + window.UNIT.cause.indexOf(x)));
+  const buildCloze = (n) => shuffle(window.UNIT.cloze).slice(0, n).map((x) => unitChoice('Fill the gap', 'Which phrase completes the sentence?', x.s, x.c, x.why, 'z' + window.UNIT.cloze.indexOf(x)));
   function buildSort(n) {
     const all = [];
-    window.UNIT.sorts.forEach((g) => g.items.forEach((it) => all.push({ g, it })));
-    return shuffle(all).slice(0, n).map(({ g, it }) => {
-      const q = unitChoice(g.a + ' or ' + g.b, 'Which term does this describe?', it.s, [it.k === 'a' ? g.a : g.b, it.k === 'a' ? g.b : g.a], it.why);
+    window.UNIT.sorts.forEach((g, gi) => g.items.forEach((it, ii) => all.push({ g, it, uid: 's' + gi + '-' + ii })));
+    return shuffle(all).slice(0, n).map(({ g, it, uid }) => {
+      const q = unitChoice(g.a + ' or ' + g.b, 'Which term does this describe?', it.s, [it.k === 'a' ? g.a : g.b, it.k === 'a' ? g.b : g.a], it.why, uid);
       q.two = true; q.keys = ['1', '2']; q.choices = [{ label: g.a, correct: it.k === 'a' }, { label: g.b, correct: it.k === 'b' }];
       q.correctLabel = it.k === 'a' ? g.a : g.b;
       return q;
@@ -70,7 +70,7 @@
     const tf = bank.filter((x) => x.tf), mc = bank.filter((x) => !x.tf);
     const picked = shuffle(mc.slice(0, Math.max(0, count - Math.min(tf.length, Math.round(count / 3)))).concat(tf.slice(0, Math.round(count / 3))));
     return picked.slice(0, count).map((u) => {
-      const base = { kind: 'unit', unit: true, termId: 'unit:' + u.topic, topic: u.topic };
+      const base = { uid: 'q' + window.UNIT.questions.indexOf(u), kind: 'unit', unit: true, termId: 'unit:' + u.topic, topic: u.topic };
       if (u.tf) {
         return Object.assign(base, {
           type: 'choice', two: true, keys: ['t', 'f'], eyebrow: 'True or false?', body: u.q, quote: true,
@@ -416,6 +416,7 @@
     function commit(res) {
       const q = qs[i];
       App.recordAnswer(q.termId, res.correct, { xp: res.hinted ? 5 : 10 });
+      if (res.correct && q.uid) App.markUnit(q.uid);
       results.push(Object.assign({ q }, res));
       if (res.correct) right++;
       scoreEl.textContent = '✓ ' + right;
@@ -492,6 +493,7 @@
   }
 
   function showResults(root, o) {
+    App.markDone((location.hash.replace(/^#\//, '').split('?')[0]) || '');
     const total = o.results.length;
     const right = o.results.filter((r) => r.correct).length;
     const pct = Math.round((right / total) * 100);

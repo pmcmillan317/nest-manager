@@ -68,11 +68,11 @@
 
   /* ---------- saved progress ---------- */
   const KEY = 'imperialism-vocab:v1';
-  const fresh = () => ({ v: 1, terms: {}, xp: 0, streak: 0, lastDay: null, best: { match: null, test: null }, prefs: {} });
+  const fresh = () => ({ v: 1, terms: {}, xp: 0, streak: 0, lastDay: null, best: { match: null, test: null }, prefs: {}, unit: {}, done: {} });
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && s.v === 1) return Object.assign(fresh(), s, { best: Object.assign({ match: null, test: null }, s.best), prefs: s.prefs || {} });
+      if (s && s.v === 1) return Object.assign(fresh(), s, { best: Object.assign({ match: null, test: null }, s.best), prefs: s.prefs || {}, unit: s.unit || {}, done: s.done || {} });
     } catch (e) { /* ignore */ }
     return fresh();
   }
@@ -117,6 +117,8 @@
     App.save();
     App.updateHeader();
   };
+  App.markDone = (id) => { if (!store.done[id]) { store.done[id] = 1; App.save(); } };
+  App.markUnit = (uid) => { if (uid && !store.unit[uid]) { store.unit[uid] = 1; App.save(); } };
   App.addXp = (n) => { store.xp += n; App.save(); App.updateHeader(); };
   App.statusOf = (id) => {
     const r = store.terms[id];
