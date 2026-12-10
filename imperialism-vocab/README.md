@@ -1,6 +1,6 @@
 # Imperialism Vocabulary
 
-A study app for the Imperialism vocabulary list: ten terms, nine activities, progress saved on the device.
+A study app for the Imperialism unit: ten vocabulary terms with the class definitions, the unit facts from the teacher’s study guide, eleven activities, and a printable PDF study packet. Progress is saved on the device.
 
 **Activities:** Flashcards, Match-Up, Multiple Choice, Apply It (situations), Type It, True or False, Unscramble, Practice Test, and a printable Study Sheet.
 
@@ -41,6 +41,7 @@ appear together as answer choices. Add or change entries there and every activit
 | `public/core.js` | Helpers, saved progress and mastery, header, router |
 | `public/engine.js` | Question builders, answer renderers, sessions, results |
 | `public/views.js` | Home, flashcards, match-up, study sheet, activity wiring |
+| `public/Imperialism-Study-Packet.pdf` | Printable study packet (built from data.js) |
 | `public/styles.css` | Styles, dark theme, print layout |
 | `public/printables/` | Worksheet and answer key PDFs |
 | `tools/make_worksheet.py` | Builds the PDFs from `data.js` |

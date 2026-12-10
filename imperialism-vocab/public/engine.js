@@ -42,6 +42,31 @@
     return idx;
   }
 
+  /* Unit-review questions carry their own text; vocabulary questions look the term up. */
+  const termFor = (q) => BY_ID[q.termId] || { term: q.topic, def: q.answer, contrast: null };
+
+  function buildUnitQuestions(count) {
+    const bank = shuffle(window.UNIT.questions);
+    // keep a mix: at most a third true/false
+    const tf = bank.filter((x) => x.tf), mc = bank.filter((x) => !x.tf);
+    const picked = shuffle(mc.slice(0, Math.max(0, count - Math.min(tf.length, Math.round(count / 3)))).concat(tf.slice(0, Math.round(count / 3))));
+    return picked.slice(0, count).map((u) => {
+      const base = { kind: 'unit', unit: true, termId: 'unit:' + u.topic, topic: u.topic };
+      if (u.tf) {
+        return Object.assign(base, {
+          type: 'choice', two: true, keys: ['t', 'f'], eyebrow: 'True or false?', body: u.q, quote: true,
+          choices: [{ label: 'True', correct: u.c[0] === true }, { label: 'False', correct: u.c[0] === false }],
+          correctLabel: u.c[0] ? 'True' : 'False', answer: u.why, isTF: true
+        });
+      }
+      return Object.assign(base, {
+        type: 'choice', eyebrow: u.topic, body: u.q, quote: true,
+        choices: shuffle(u.c.map((label, i) => ({ label, correct: i === 0 }))),
+        correctLabel: u.c[0], answer: u.why
+      });
+    });
+  }
+
   function build(kind, term, ctx) {
     const base = { kind, termId: term.id };
     if (kind === 'mcDef' || kind === 'mcTerm') {
@@ -378,9 +403,10 @@
     }
 
     function feedback(q, res) {
-      const term = BY_ID[q.termId];
+      const term = termFor(q);
       let detail;
-      if (q.isTF) detail = h('p', null, q.answer);
+      if (q.unit) detail = h('p', null, q.answer);
+      else if (q.isTF) detail = h('p', null, q.answer);
       else if (res.close) detail = h('p', null, 'Spelling: ', h('b', null, term.term), '. ', term.def);
       else if (res.correct) detail = h('p', null, h('b', null, term.term), ': ', term.def);
       else detail = h('p', null, 'The answer is ', h('b', null, term.term), ': ', term.def);
@@ -412,7 +438,7 @@
   function trim(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
   function reviewItem(r) {
-    const q = r.q, term = BY_ID[q.termId];
+    const q = r.q, term = termFor(q);
     const promptText = q.body || q.title || term.term;
     return h('div', { class: 'rev-item ' + (r.correct ? 'ok' : 'no') },
       h('div', { class: 't' }, icon(r.correct ? 'check' : 'x'), h('span', null, term.term)),
@@ -506,5 +532,5 @@
           } }, cfg.cta || 'Start', icon('right')))));
   }
 
-  App.Engine = { buildQuestions, buildTest, runSession, showResults, startScreen, judge };
+  App.Engine = { buildUnitQuestions, buildQuestions, buildTest, runSession, showResults, startScreen, judge };
 })();

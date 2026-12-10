@@ -335,3 +335,8 @@ kbd { font-family: inherit; font-size: .8rem; border: 1px solid var(--line); bor
 .print-card { display: flex; gap: 18px 28px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 18px; box-shadow: none; }
 .print-card h2 { font-size: 1.2rem; margin-bottom: 4px; }
 .print-card p { color: var(--muted); max-width: 52ch; }
+/* unit review */
+.u-list { margin: 8px 0 4px; padding-left: 1.3em; display: grid; gap: 8px; }
+.u-list li { line-height: 1.5; }
+.g-item p + p { margin-top: 10px; }
+.g-item b { color: var(--ink); }

@@ -86,7 +86,7 @@ TRUE_FALSE = [
     ('The Louisiana Purchase is an example of expansionism.', True, None),
     ('Yellow journalism is careful, unbiased reporting that sticks to the facts.', False,
      'Yellow journalism is news reporting, often biased or untrue, that relies on sensational stories and headlines.'),
-    ('In a sphere of influence, one nation has special trading privileges.', True, None),
+    ('In a sphere of influence, one nation’s political influence or interests are more or less paramount.', True, None),
     ('The Roosevelt Corollary promised that the United States would never get involved in Latin America.', False,
      'The Roosevelt Corollary said the United States had a right to intervene in Latin America to preserve law and order.'),
     ('Isolationism and neutrality mean exactly the same thing.', False,

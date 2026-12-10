@@ -6,6 +6,7 @@
   const crumb = () => h('a', { class: 'crumb', href: '#/' }, icon('left'), 'All activities');
   const PDF_ACTIVITY = 'printables/Imperialism-Vocabulary-Activity.pdf';
   const PDF_KEY = 'printables/Imperialism-Vocabulary-Answer-Key.pdf';
+  const PDF_PACKET = 'printables/Imperialism-Study-Packet.pdf';
   const pdfLink = (href, label, cls, ico) =>
     h('a', { class: 'btn' + (cls ? ' ' + cls : ''), href, target: '_blank', rel: 'noopener' }, icon(ico || 'print'), label, h('span', { class: 'sr-only' }, ' (PDF, opens in a new tab)'));
 
@@ -21,6 +22,8 @@
     { id: 'truefalse', title: 'True or False', icon: 'tf', blurb: 'Spot the statements that get a term right, and the ones that don’t.' },
     { id: 'scramble', title: 'Unscramble', icon: 'scramble', blurb: 'Rebuild each term from jumbled letters, with the definition as your clue.' },
     { id: 'test', title: 'Practice Test', icon: 'test', blurb: 'A mixed 20-question check with a full review of every answer at the end.' },
+    { id: 'unit', title: 'Unit Review', icon: 'glossary', blurb: 'The teacher’s study guide: reasons for imperialism, the Spanish-American War, Latin America, and the essay prep. Printable.' },
+    { id: 'unitquiz', title: 'Unit Quiz', icon: 'quiz', blurb: 'Questions on the unit facts (Alaska, the Maine, the Panama Canal and more), not just the vocabulary.' },
     { id: 'glossary', title: 'Study Sheet', icon: 'glossary', blurb: 'Definitions, examples, memory tips and look-alike warnings. Printable.' }
   ];
 
@@ -77,6 +80,11 @@
           h('h2', { id: 'print-h' }, 'Printable activity'),
           h('p', null, 'A four-page worksheet with matching, fill-in-the-blank, situations, true or false, short answers and a word search. Print it for class or homework.')),
         h('div', { class: 'btn-row' }, pdfLink(PDF_ACTIVITY, 'Open worksheet', 'primary'), pdfLink(PDF_KEY, 'Answer key', '', 'check'))),
+      h('section', { class: 'card print-card', 'aria-labelledby': 'packet-h' },
+        h('div', null,
+          h('h2', { id: 'packet-h' }, 'Study packet for the test'),
+          h('p', null, 'The class definitions, the unit facts from the study guide, a timeline, an essay planner, and practice questions with an answer key. 12 pages.')),
+        h('div', { class: 'btn-row' }, pdfLink(PDF_PACKET, 'Open study packet', 'primary'), h('a', { class: 'btn', href: '#/unit' }, icon('glossary'), 'Unit review'))),
       h('h2', { class: 'section-title' }, 'The terms'),
       h('div', { class: 'termgrid' }, TERMS.map((t) => {
         const s = App.statusOf(t.id);
@@ -101,18 +109,18 @@
     const weakCount = App.unmasteredIds().length;
 
     function faces(t) {
-      const extras = [h('div', { class: 'sub' }, h('b', null, 'Example'), t.example), h('div', { class: 'sub' }, h('b', null, 'Memory tip'), t.tip)];
+      const extras = [h('div', { class: 'sub' }, h('b', null, 'In plain words'), t.plain), t.classNote ? h('div', { class: 'sub' }, h('b', null, 'From class'), t.classNote) : null, h('div', { class: 'sub' }, h('b', null, 'Example'), t.example), h('div', { class: 'sub' }, h('b', null, 'Memory tip'), t.tip)];
       const termBlock = [h('p', { class: 'eyebrow' }, 'Term'), h('p', { class: 'big' }, t.term), h('p', { class: 'say' }, t.say)];
       const defBlock = [h('p', { class: 'eyebrow' }, 'Definition'), h('p', { class: 'defbig' }, t.def)];
       if (dir === 'term') {
         return {
           front: [...termBlock, h('p', { class: 'flip-hint' }, 'Tap the card to see the definition')],
-          back: [h('p', { class: 'eyebrow' }, 'Definition'), h('p', { class: 'def' }, t.def), ...extras]
+          back: [h('p', { class: 'eyebrow' }, 'Definition'), h('p', { class: 'def' }, t.def), ...extras.filter(Boolean)]
         };
       }
       return {
         front: [...defBlock, h('p', { class: 'flip-hint' }, 'Tap the card to see the term')],
-        back: [h('p', { class: 'eyebrow' }, 'Term'), h('p', { class: 'def', style: 'font-weight:700;font-size:1.7rem' }, t.term), h('p', { class: 'say', style: 'text-align:left;margin-top:-8px' }, t.say), ...extras]
+        back: [h('p', { class: 'eyebrow' }, 'Term'), h('p', { class: 'def', style: 'font-weight:700;font-size:1.7rem' }, t.term), h('p', { class: 'say', style: 'text-align:left;margin-top:-8px' }, t.say), ...extras.filter(Boolean)]
       };
     }
 
@@ -448,6 +456,7 @@
           h('span', { class: 'st' }, h('i', { class: 'dot s-' + s }), App.STATUS_LABEL[s])),
         h('p', { class: 'g-def' }, t.def),
         h('div', { class: 'g-grid' },
+          sub('In plain words', t.plain), t.classNote ? sub('From class', t.classNote) : null,
           sub('Example', t.example), sub('Memory tip', t.tip),
           sub('Don’t mix it up', t.contrast), sub('Context', t.context)));
     }
@@ -478,6 +487,50 @@
       }, 40);
     }
   }, 'Study Sheet');
+
+  /* =========================== UNIT REVIEW =========================== */
+  const rich = (text) => text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? h('b', null, part) : part));
+  const PACKET = 'printables/Imperialism-Study-Packet.pdf';
+
+  App.register('unit', (root) => {
+    const U = window.UNIT;
+    const sec = (s) => h('section', { class: 'card g-item', id: 'unit-' + s.id },
+      h('header', null, h('h2', null, s.title)),
+      s.intro ? h('p', null, s.intro) : null,
+      s.bullets ? h('ul', { class: 'u-list' }, s.bullets.map((b) => h('li', null, rich(b)))) : null,
+      (s.paras || []).map((p) => h('p', null, rich(p))));
+    root.append(
+      crumb(),
+      h('h1', { class: 'page-title' }, 'Unit Review'),
+      h('p', { class: 'lede' }, 'From the Imperialism Unit Exam Study Guide. Words in bold were bold on the teacher’s guide, so expect them on the test.'),
+      h('div', { class: 'g-tools no-print' },
+        h('a', { class: 'btn primary', href: PACKET, download: PACKET }, icon('print'), 'Download the study packet (PDF)'),
+        h('a', { class: 'btn', href: '#/unitquiz' }, icon('quiz'), 'Take the unit quiz'),
+        h('button', { class: 'btn', type: 'button', onClick: () => window.print() }, icon('print'), 'Print this page')),
+      h('div', { class: 'g-list' },
+        U.sections.map(sec),
+        h('section', { class: 'card g-item', id: 'unit-essay' },
+          h('header', null, h('h2', null, U.essay.title)),
+          h('p', null, rich(U.essay.lead)),
+          h('ul', { class: 'u-list' }, U.essay.points.map((b) => h('li', null, rich(b)))),
+          h('p', null, h('b', null, U.essay.note)))),
+      h('p', { class: 'sub no-print', style: 'margin-top:14px' }, 'Need the ten vocabulary words? ', h('a', { href: '#/glossary' }, 'Open the study sheet'), ' or ', h('a', { href: '#/flashcards' }, 'start flashcards'), '.'));
+  }, 'Unit Review');
+
+  App.register('unitquiz', (root) => {
+    function run(n) {
+      Engine.runSession(root, {
+        title: 'Unit Quiz', questions: Engine.buildUnitQuestions(n), immediate: true,
+        onFinish: (results, xp) => Engine.showResults(root, { results, xpGained: xp, reviewAll: false, retry: () => run(n) })
+      });
+    }
+    Engine.startScreen(root, {
+      id: 'unitquiz', title: 'Unit Quiz', cta: 'Start quiz',
+      blurb: 'Questions on the facts from the study guide: reasons people supported imperialism, Alaska and Hawaii, the Spanish-American War, and Latin America. Instant feedback after every answer.',
+      groups: [{ key: 'len', label: 'Length', default: '12', choices: [{ v: '8', label: 'Short (8)' }, { v: '12', label: 'Medium (12)' }, { v: String(window.UNIT.questions.length), label: 'Everything (' + window.UNIT.questions.length + ')' }] }],
+      onStart: (o) => run(Number(o.len))
+    });
+  }, 'Unit Quiz');
 
   /* =========================== BOOT =========================== */
   App.initHeader();
